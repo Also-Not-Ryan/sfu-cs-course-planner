@@ -1,7 +1,7 @@
 """add has_unsupported_prerequisites to courses
 
 Revision ID: 0ff08591c50b
-Revises: a7c2e9d41b58
+Revises: 179282f70145
 Create Date: 2026-12-17 16:43:10.549231
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '0ff08591c50b'
-down_revision: Union[str, Sequence[str], None] = 'a7c2e9d41b58'
+down_revision: Union[str, Sequence[str], None] = '179282f70145'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

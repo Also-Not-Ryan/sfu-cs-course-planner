@@ -20,7 +20,7 @@ import { SignUp } from "./pages/auth/SignUp";
 import { usePlan } from "#services/hooks/usePlan";
 import { logoutUser } from "#api/AuthApi";
 import { usePrerequisites } from "./services/hooks/usePrerequisite";
-
+import { useUserCourses } from "#contexts/UserCoursesContext";
 
 function Dashboard() {
   const [activeConcentration, setActiveConcentration] = useState(
@@ -42,6 +42,17 @@ function Dashboard() {
   const navigate = useNavigate();
   const { currentUser, clearCurrentUser } = useAuth();
   const prerequisiteChecks = usePrerequisites(planCourses);
+
+  const { userCourses, removeCourse: clearCompleted } = useUserCourses();
+
+  const handleRemoveCourse = (term: string, courseId: number) => {
+    removeCourse(term, courseId);
+    if (userCourses.some((c) => c.course.id === courseId)) {
+      clearCompleted(courseId).catch(() =>
+        setPlannerMessage("Couldn't clear the completed status. Try again."),
+      );
+    }
+  };
 
   const handleSelectCourse = (course: Course) => {
     if (isCoursePlanned(course.id)) {
@@ -132,7 +143,7 @@ function Dashboard() {
             setYears((current) => [...current, current.length + 1])
           }
           onMoveCourse={handleMoveCourse}
-          onRemoveCourse={removeCourse}
+          onRemoveCourse={handleRemoveCourse}
           prerequisiteChecks={prerequisiteChecks}
         />
         <SearchPanel

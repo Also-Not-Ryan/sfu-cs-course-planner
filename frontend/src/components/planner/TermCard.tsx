@@ -3,6 +3,7 @@ import { termDates } from './constants'
 import { getTotalUnits } from './plannerUtils'
 import type { SemesterOption, Term } from './types'
 import type { CourseCheck } from '../../types/Prerequisite'
+import { CompletedCheckbox } from './CompletedCheckbox'
 
 type TermCardProps = {
   term: Term
@@ -61,7 +62,7 @@ export function TermCard({
       onClick={(event) => {
         if (
           event.target instanceof HTMLElement &&
-          event.target.closest('button, select')
+          event.target.closest('button, select, input')
         ) {
           return
         }
@@ -89,6 +90,7 @@ export function TermCard({
         ) : (
           courses.map((course) => (
             <div className="planned-course" key={course.id}>
+              <CompletedCheckbox course={course} />
               <span>{course.courseCode}</span>
               <PrerequisiteBadge check={prerequisiteChecks.get(course.id)} />
               <select
