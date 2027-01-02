@@ -41,10 +41,12 @@ function Dashboard() {
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const navigate = useNavigate();
   const { currentUser, clearCurrentUser } = useAuth();
-  const prerequisiteChecks = usePrerequisites(planCourses);
 
   const { userCourses, removeCourse: clearCompleted } = useUserCourses();
-
+  const completedCourseIds = userCourses
+  .filter((c) => c.status === "completed")
+  .map((c) => c.course.id);
+  const prerequisiteChecks = usePrerequisites(planCourses, completedCourseIds);
   const handleRemoveCourse = (term: string, courseId: number) => {
     removeCourse(term, courseId);
     if (userCourses.some((c) => c.course.id === courseId)) {

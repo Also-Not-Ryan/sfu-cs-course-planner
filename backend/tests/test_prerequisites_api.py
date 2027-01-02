@@ -206,3 +206,51 @@ def test_math_100_counts_as_done_for_signed_in_users(alice, session_factory):
     place(alice, plan_id, math151, 1, "fall")
 
     assert prerequisites(alice, plan_id)["courses"][0]["status"] == "met"
+
+
+# ---------- Completed courses (signed in) ----------
+
+def mark_course(client, course_id, status):
+    response = client.put(f"/api/user-courses/{course_id}", json={"status": status})
+    assert response.status_code == 200
+
+
+def test_completed_prerequisite_not_in_plan_is_met(alice, cmpt):
+    plan_id = create_plan(alice)
+    place(alice, plan_id, cmpt["CMPT 225"], 1, "fall")
+    mark_course(alice, cmpt["CMPT 125"], "completed")
+
+    cmpt225 = prerequisites(alice, plan_id)["courses"][0]
+
+    assert cmpt225["status"] == "met"
+    assert cmpt225["unmetGroups"] == []
+
+
+def test_completed_prerequisite_counts_whatever_term_it_is_in(alice, cmpt):
+    plan_id = create_plan(alice)
+    place(alice, plan_id, cmpt["CMPT 225"], 1, "fall")
+    place(alice, plan_id, cmpt["CMPT 125"], 2, "fall")
+    mark_course(alice, cmpt["CMPT 125"], "completed")
+
+    courses = prerequisites(alice, plan_id)["courses"]
+
+    assert {c["course"]["courseCode"]: c["status"] for c in courses} == {
+        "CMPT 225": "met",
+        "CMPT 125": "met",
+    }
+
+
+def test_in_progress_prerequisite_does_not_count_as_completed(alice, cmpt):
+    plan_id = create_plan(alice)
+    place(alice, plan_id, cmpt["CMPT 225"], 1, "fall")
+    mark_course(alice, cmpt["CMPT 125"], "in_progress")
+
+    assert prerequisites(alice, plan_id)["courses"][0]["status"] == "missing"
+
+
+def test_another_users_completed_courses_do_not_count(alice, bob, cmpt):
+    plan_id = create_plan(alice)
+    place(alice, plan_id, cmpt["CMPT 225"], 1, "fall")
+    mark_course(bob, cmpt["CMPT 125"], "completed")
+
+    assert prerequisites(alice, plan_id)["courses"][0]["status"] == "missing"

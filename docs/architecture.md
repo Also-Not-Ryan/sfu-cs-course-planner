@@ -174,8 +174,11 @@ The check takes the IDs of courses that count as done before the plan starts:
   first. The list is `ADMISSION_EQUIVALENT_CODES` in `prerequisite_check.py`.
   Minimum grades still aren't checked, and some courses need a high grade in
   Pre-Calculus 12 (an A for MATH 151, a B+ for MATH 150).
-- **Courses a guest sends** in `completedCourseIds`. Completed courses aren't
-  stored for accounts yet (#28).
+- **Courses marked `completed`.** `GET /api/plans/{plan_id}/prerequisites` reads them
+  from the plan owner's `user_courses` rows. `POST /api/prerequisites/check` takes
+  them in `completedCourseIds`. The planner uses the second endpoint for guests and
+  signed-in users, and runs the check again when a course is marked or unmarked.
+  Courses marked `in_progress` don't count as done.
 
 ### Guest plans
 

@@ -287,7 +287,13 @@ def delete_plan_course(
     summary="Check the prerequisites of every course in a plan",
 )
 def get_prerequisites(db: Session = Depends(get_db), plan: Plan = Depends(get_owned_plan)) -> PlanPrerequisitesResponse:
-    checks = sort_checks(check_plan(plan, completed_ids=admission_equivalent_ids(db)))
+    completed_ids = set(db.scalars(
+    select(UserCourse.course_id).where(
+        UserCourse.user_id == plan.user_id,
+        UserCourse.status == "completed",
+    )
+    ))
+    checks = sort_checks(check_plan(plan, completed_ids=completed_ids | admission_equivalent_ids(db)))
     return PlanPrerequisitesResponse(
         plan_id=plan.id,
         courses=[

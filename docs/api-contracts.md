@@ -580,10 +580,14 @@ can't be checked, such as units, the instructor's permission, or a course from a
 department that isn't imported. Show `prerequisitesText` from the course
 endpoint next to it.
 
-Completed courses aren't tracked for accounts yet, so every prerequisite has to be
-in the plan. The one exception is MATH 100, which always counts as done:
-admission to Computing Science needs Pre-Calculus 12, which the courses that
-require MATH 100 accept instead. See
+Courses the user has marked `completed` through
+[`/api/user-courses`](#completed-courses) satisfy prerequisites in every term,
+whether or not they are in the plan. Courses marked `in_progress` count only if they
+are in the plan, in an earlier term. Grades aren't checked, so a `completed` course
+counts even with an `F`, `N` or `W`.
+
+MATH 100 always counts as done: admission to Computing Science needs Pre-Calculus 12,
+which the courses that require MATH 100 accept instead. See
 [Courses counted as done](architecture.md#courses-counted-as-done).
 
 Response `200`, a `PlanPrerequisitesResponse`:
